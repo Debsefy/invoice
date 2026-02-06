@@ -1,0 +1,370 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      color: #000;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .invoice {
+      max-width: 1000px;
+      margin: auto;
+
+      border: 1px solid #000;
+      padding: 15px;
+    }
+
+    .invoice-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .invoice-actions button {
+      border: 1px solid #000;
+      background: #fff;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .invoice-actions button:hover {
+      background: #000;
+
+      color: #fff;
+    }
+
+    @media print {
+      .invoice-actions { display: none; }
+    }
+
+    .row {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+
+    .box {
+      flex: 1;
+      border: 1px solid #000;
+      padding: 10px;
+    }
+
+    label {
+      display: block;
+
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      height: 22px;
+      border: 1px solid #000;
+      font-size: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+
+    th, td {
+      border: 1px solid #000;
+      padding: 5px;
+
+      text-align: center;
+    }
+
+    .summary {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 15px;
+    }
+
+    .summary .right label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .summary input {
+      width: 120px;
+    }
+
+    .declaration, .additional {
+      border: 1px solid #000;
+
+      padding: 10px;
+      margin-top: 15px;
+      font-size: 12px;
+    }
+
+    .signatures {
+      display: flex;
+      gap: 15px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="invoice-actions">
+  <button onclick="printInvoice()">🖨️ Print</button>
+  <!-- <button onclick="downloadInvoice()">⬇️ Download PDF</button> -->
+</div>
+
+
+<h1>Commercial Invoice</h1>
+
+<div class="invoice" id="invoice">
+
+  <!-- Sender / Invoice -->
+  <div class="row">
+    <div class="box">
+      <label>Company</label><input>
+      <label>Address line 1</label><input>
+      <label>Address line 2</label><input>
+      <label>Postcode / City</label><input>
+
+      <label>Location</label>
+      <select class="country"></select>
+
+      <label>Sender name</label><input>
+      <label>Telephone / Email</label><input>
+    </div>
+
+    <div class="box">
+      <label>Invoice number</label><input>
+      <label>Shipping date</label><input type="date">
+      <label>Shipment number</label><input>
+
+      <label>Currency</label>
+      <select id="currencySelect">
+        <option value="$">USD</option>
+        <option value="€">EUR</option>
+        <option value="£">GBP</option>
+        <option value="₦">NGN</option>
+        <option value="¥">JPY</option>
+      </select>
+
+      <label>Reason for export</label>
+      <select>
+        <option>Sale</option>
+        <option>Gift</option>
+        <option>Sample</option>
+
+        <option>Return</option>
+        <option>Repair</option>
+        <option>Personal</option>
+      </select>
+
+      <label>Sender VAT</label><input>
+      <label>Receiver VAT</label><input>
+    </div>
+  </div>
+
+  
+  <!-- Receiver & Delivery -->
+  <div class="row">
+    <div class="box">
+      <h3>Receiver details</h3>
+      <label>Company</label><input>
+      <label>Address line 1</label><input>
+      <label>Address line 2</label><input>
+      <label>Postcode / City</label><input>
+            <label>Location</label>
+      <select class="country"></select>
+      <label>Receiver name</label><input>
+      <label>Telephone</label><input>
+      <label>Email</label><input>
+    </div>
+
+    <div class="box">
+      <h3>Delivery details (if different from receiver)</h3>
+      <label>Company</label><input>
+      <label>Address line 1</label><input>
+      <label>Address line 2</label><input>
+      <label>Postcode / City</label><input>
+
+            <label>Location</label>
+      <select class="country"></select>
+      <label>Delivery contact</label><input>
+      <label>Telephone</label><input>
+      <label>Email</label><input>
+    </div>
+  </div>
+
+
+  <!-- Goods Table -->
+  <table id="goodsTable">
+    <thead>
+      <tr>
+        <th>Description</th>
+        <th>Qty</th>
+        <th>Unit kg</th>
+        <th>Unit value</th>
+        <th>HS code</th>
+        <th>Origin</th>
+        <th>Total kg</th>
+
+        <th>Total value</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <button id="addRowBtn">Add Item</button>
+
+  <!-- Summary -->
+  <div class="summary">
+    <div>
+      <label>Packages</label><input>
+    </div>
+
+    <div class="right">
+      <label>
+        Subtotal
+        <span id="currency1">$</span>
+        <input id="subtotal" readonly>
+      </label>
+
+
+      <label>
+        Grand Total
+        <span id="currency2">$</span>
+        <input id="grandTotal" readonly>
+      </label>
+    </div>
+  </div>
+
+  <div class="declaration">
+    I declare that the content of this invoice is true and correct.
+    <div class="signatures">
+      <input placeholder="Name & Signature">
+      <input placeholder="Company & Title">
+      <input type="date">
+    </div>
+  </div>
+
+  <div class="additional">
+
+    <strong>Additional Information</strong>
+  </div>
+
+</div>
+
+<!-- PDF Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+  const countries = ["USA","UK","Nigeria","Germany","France","China","India","Canada","Japan"];
+  const tbody = document.querySelector("#goodsTable tbody");
+  const currencySelect = document.getElementById("currencySelect");
+
+  function populateCountries() {
+    document.querySelectorAll(".country").forEach(select => {
+      countries.forEach(c => {
+        const opt = document.createElement("option");
+        opt.textContent = c;
+        select.appendChild(opt);
+      });
+    });
+  }
+
+  function addRow() {
+    const row = document.createElement("tr");
+    row.innerHTML = `
+      <td><input></td>
+      <td><input type="number" min="0"></td>
+      <td><input type="number" 
+
+step="0.01"></td>
+      <td><input type="number" step="0.01"></td>
+      <td><input></td>
+      <td>
+        <select>${countries.map(c => `<option>${c}</option>`).join("")}</select>
+      </td>
+      <td><input readonly></td>
+      <td><input readonly></td>
+    `;
+    tbody.appendChild(row);
+  }
+
+  function calculateTotals() {
+    let total = 0;
+    tbody.querySelectorAll("tr").forEach(row => {
+      const qty = row.children[1].firstChild.value || 0;
+      const kg = 
+
+row.children[2].firstChild.value || 0;
+      const val = row.children[3].firstChild.value || 0;
+
+      row.children[6].firstChild.value = (qty * kg).toFixed(2);
+      row.children[7].firstChild.value = (qty * val).toFixed(2);
+
+      total += qty * val;
+    });
+
+    subtotal.value = total.toFixed(2);
+    grandTotal.value = total.toFixed(2);
+  }
+
+  tbody.addEventListener("input", calculateTotals);
+
+  currencySelect.addEventListener("change", 
+
+() => {
+    currency1.textContent = currencySelect.value;
+    currency2.textContent = currencySelect.value;
+  });
+
+  document.getElementById("addRowBtn").onclick = addRow;
+
+  function printInvoice() {
+    window.print();
+  }
+
+  function downloadInvoice() {
+    const invoice = document.getElementById("invoice");
+    const clone = invoice.cloneNode(true);
+
+    clone.querySelectorAll("input, select, button").forEach(el => {
+      const span = document.createElement("span");
+      span.textContent = el.value || "";
+      span.style.display = "inline-block";
+      span.style.minHeight = "22px";
+      el.replaceWith(span);
+    });
+
+    html2pdf().set({
+      margin: 10,
+      filename: "commercial-invoice.pdf",
+      image: { type: "jpeg", quality: 0.98 },
+      html2canvas: { scale: 2 },
+      jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+    }).from(clone).save();
+  }
+
+  populateCountries();
+  addRow();
+
+</script>
+
+</body>
+</html>
